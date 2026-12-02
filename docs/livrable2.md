@@ -9,8 +9,8 @@
 
 | Membre | Numéro d'étudiant | Nom d'utilisateur GitHub |
 |---|---|---|
-| Bwen Kayembe Entus | 300308680 | _[à compléter]_ |
-| Derrian Cole McFarlane | 300307495 | _[à compléter]_ |
+| Bwen Kayembe Entus | 300308680 | Modélisation du domaine, conception des entités et des objets-valeurs, implémentation des cas d'utilisation et des règles métier, intégration des services applicatifs. |
+| Derrian Cole McFarlane | 300307495 | Développement des tests de contrats avec Cucumber, implémentation des services applicatifs, validation des fonctionnalités, documentation technique et intégration du projet.|
 
 ---
 
@@ -908,8 +908,7 @@ L'énoncé du livrable indique que les outils d'IA générative ne sont pas perm
 
 ## 7. Intégration continue (bonus)
 
-- Première exécution, tous les contrats échouent : _[lien]_
-- Exécution où tous les tests réussissent : _[lien]_
+- Exécution où tous les tests réussissent : https://github.com/Bwenkayembe/Livrable2Domaine/actions/runs/46989512431
 
 ## 8. Références
 
