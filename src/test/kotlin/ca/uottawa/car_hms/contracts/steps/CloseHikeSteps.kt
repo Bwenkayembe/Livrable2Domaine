@@ -1,50 +1,73 @@
 package ca.uottawa.car_hms.contracts.steps
 
-import io.cucumber.java.PendingException
+import ca.uottawa.car_hms.application.dtos.queries.CancelSignUpRequest
+import ca.uottawa.car_hms.application.dtos.queries.CloseHikeRequest
+import ca.uottawa.car_hms.application.dtos.queries.SignUpForHikeRequest
+import ca.uottawa.car_hms.application.usecases.implementation.CloseHikeImpl
+import ca.uottawa.car_hms.contracts.steps.TestWorld as W
+import ca.uottawa.car_hms.domain.hikes.core.HikeStatus
+import ca.uottawa.car_hms.domain.hikes.events.HikeClosed
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-/** Définitions d'étapes pour close_hike.feature. Squelette : remplacez chaque PendingException. */
 class CloseHikeSteps {
 
     @Given("a hike has not been cancelled")
     fun aHikeHasNotBeenCancelled() {
-        throw PendingException()
+        W.confirm(W.OTHER_HIKER_ID)
+        assertEquals(HikeStatus.OPEN, W.hike().status)
     }
 
     @Given("its registration deadline has been reached")
     fun itsRegistrationDeadlineHasBeenReached() {
-        throw PendingException()
+        W.reachRegistrationDeadline()
     }
 
     @When("the system closes the hike")
     fun theSystemClosesTheHike() {
-        throw PendingException()
+        W.snapshotHike()
+        W.lastSuccess = W.closeHike.execute(CloseHikeRequest(W.hikeId))
+        W.actionExecuted = true
     }
 
     @Then("the hike status becomes closed")
     fun theHikeStatusBecomesClosed() {
-        throw PendingException()
+        assertEquals(true, W.lastSuccess)
+        assertEquals(HikeStatus.CLOSED, W.hike().status)
+        assertEquals(W.hikeId, W.events.emitted<HikeClosed>().single().hikeId)
     }
 
     @Then("new sign-ups and cancellations are no longer accepted")
     fun newSignUpsAndCancellationsAreNoLongerAccepted() {
-        throw PendingException()
+        assertNull(W.signUpForHike.execute(SignUpForHikeRequest(W.HIKER_ID, W.hikeId)))
+        assertFalse(W.cancelSignUp.execute(CancelSignUpRequest(W.OTHER_HIKER_ID, W.hikeId)))
+        assertTrue(W.registrationOf(W.OTHER_HIKER_ID).isConfirmed())
     }
 
     @Then("the status transition and its time are recorded")
     fun theStatusTransitionAndItsTimeAreRecorded() {
-        throw PendingException()
+        val transition = W.hike().statusHistory.last()
+        assertEquals(HikeStatus.OPEN, transition.from)
+        assertEquals(HikeStatus.CLOSED, transition.to)
+        assertEquals(CloseHikeImpl.SYSTEM_ACTOR, transition.changedBy)
+        assertEquals(W.now, transition.at)
     }
 
     @Given("a hike is full and has not been cancelled")
     fun aHikeIsFullAndHasNotBeenCancelled() {
-        throw PendingException()
+        W.fillHike()
+        assertEquals(HikeStatus.FULL, W.hike().status)
     }
 
     @Then("the hike's capacity information is preserved")
     fun theHikeSCapacityInformationIsPreserved() {
-        throw PendingException()
+        assertEquals(W.HIKE_CAPACITY, W.hikeDetails().capacity)
+        assertEquals(0, W.hikeDetails().remainingPlaces)
+        assertEquals(HikeStatus.FULL, W.hike().statusHistory.last().from)
     }
 }
